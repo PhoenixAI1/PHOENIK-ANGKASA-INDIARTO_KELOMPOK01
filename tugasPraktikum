@@ -1,0 +1,279 @@
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.LinkedList;
+import java.util.Queue;
+
+// MATERI OOP 1 & OOP 2 (Class, Constructor, Encapsulation, Getter)
+class Pemain {
+    private int nomorUrut;      // Atribut private (Encapsulation)
+    private String nama;
+    private String paketKoin;
+    private int jumlahCapit;
+
+    // Constructor
+    public Pemain(int nomorUrut, String nama, String paketKoin, int jumlahCapit) {
+        this.nomorUrut = nomorUrut;
+        this.nama = nama;
+        this.paketKoin = paketKoin;
+        this.jumlahCapit = jumlahCapit;
+    }
+
+    // Getter
+    public int getNomorUrut() {
+        return nomorUrut;
+    }
+
+    public String getNama() {
+        return nama;
+    }
+
+    public String getPaketKoin() {
+        return paketKoin;
+    }
+
+    public int getJumlahCapit() {
+        return jumlahCapit;
+    }
+
+    public String infoPemain() {
+        return String.format("#%02d | %s - %s (%dx capit)",
+                nomorUrut, nama, paketKoin, jumlahCapit);
+    }
+}
+
+// PROGRAM UTAMA + STRUKTUR DATA QUEUE + GUI (JAVA SWING)
+public class Main extends JFrame {
+
+    // Materi 1: Variabel, Tipe Data, & Array
+    private final String[] daftarPaket = {
+            "Paket Coba-Coba (2 Koin)",
+            "Paket Santai (5 Koin)",
+            "Paket Penasaran (10 Koin)",
+            "Paket Borong Boneka (20 Koin)"
+    };
+    private final int[] kesempatanCapit = {2, 5, 10, 20};
+
+    private int counterNomor = 1;
+    private final int maksAntrean = 8;
+
+    // Materi 7: Struktur Data Queue (FIFO - First In First Out)
+    private final Queue<Pemain> antreanMesin = new LinkedList<>();
+
+    // Komponen GUI
+    private JTextField txtNamaPemain;
+    private JComboBox<String> cmbPaket;
+    private JLabel lblGiliranMain;
+    private JLabel lblInfoTotal;
+    private JTextArea areaAntrean;
+
+    public Main() {
+        setTitle("Antrean Mesin Capit Boneka - Kelompok1 Shift1");
+        setSize(460, 530);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setResizable(false);
+
+        tampilkanGUI();
+    }
+
+    // Materi 4 & 8: Method menyusun komponen GUI
+    private void tampilkanGUI() {
+        JPanel panelUtama = new JPanel(new BorderLayout(10, 10));
+        panelUtama.setBackground(new Color(253, 242, 248));
+
+        // 1. Header & Watermark
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setBackground(new Color(219, 39, 119));
+        header.setBorder(new EmptyBorder(14, 16, 14, 16));
+
+        JLabel lblJudul = new JLabel("ANTREAN MESIN CAPIT BONEKA");
+        lblJudul.setForeground(Color.WHITE);
+        lblJudul.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        lblJudul.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel lblWatermark = new JLabel("Kelompok1 Shift1");
+        lblWatermark.setForeground(new Color(251, 207, 232));
+        lblWatermark.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        lblWatermark.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        header.add(lblJudul);
+        header.add(Box.createVerticalStrut(4));
+        header.add(lblWatermark);
+        panelUtama.add(header, BorderLayout.NORTH);
+
+        // 2. Konten Tengah
+        JPanel tengah = new JPanel();
+        tengah.setLayout(new BoxLayout(tengah, BoxLayout.Y_AXIS));
+        tengah.setBackground(new Color(253, 242, 248));
+        tengah.setBorder(new EmptyBorder(4, 16, 4, 16));
+
+        // Kotak Form Input
+        JPanel cardForm = new JPanel();
+        cardForm.setLayout(new BoxLayout(cardForm, BoxLayout.Y_AXIS));
+        cardForm.setBackground(Color.WHITE);
+        cardForm.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(244, 114, 182)),
+                new EmptyBorder(12, 14, 12, 14)
+        ));
+
+        JLabel lblNama = new JLabel("Nama Pemain:");
+        lblNama.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblNama.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        txtNamaPemain = new JTextField();
+        txtNamaPemain.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        txtNamaPemain.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        txtNamaPemain.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel lblPaket = new JLabel("Pilih Paket Koin:");
+        lblPaket.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblPaket.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        cmbPaket = new JComboBox<>(daftarPaket);
+        cmbPaket.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cmbPaket.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        cmbPaket.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Tombol Aksi
+        JPanel panelTombol = new JPanel(new GridLayout(1, 2, 10, 0));
+        panelTombol.setBackground(Color.WHITE);
+        panelTombol.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        panelTombol.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton btnDaftar = new JButton("+ Ikut Antre");
+        btnDaftar.setBackground(new Color(219, 39, 119));
+        btnDaftar.setForeground(Color.WHITE);
+        btnDaftar.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnDaftar.setFocusPainted(false);
+        btnDaftar.addActionListener(e -> masukAntrean());
+
+        JButton btnMain = new JButton("Giliran Main Berikutnya >");
+        btnMain.setBackground(new Color(124, 58, 237));
+        btnMain.setForeground(Color.WHITE);
+        btnMain.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnMain.setFocusPainted(false);
+        btnMain.addActionListener(e -> mainSekarang());
+
+        panelTombol.add(btnDaftar);
+        panelTombol.add(btnMain);
+
+        cardForm.add(lblNama);
+        cardForm.add(Box.createVerticalStrut(4));
+        cardForm.add(txtNamaPemain);
+        cardForm.add(Box.createVerticalStrut(10));
+        cardForm.add(lblPaket);
+        cardForm.add(Box.createVerticalStrut(4));
+        cardForm.add(cmbPaket);
+        cardForm.add(Box.createVerticalStrut(14));
+        cardForm.add(panelTombol);
+
+        // Status Pemain yang Sedang Main
+        lblGiliranMain = new JLabel("Mesin Kosong · Belum ada pemain", SwingConstants.CENTER);
+        lblGiliranMain.setOpaque(true);
+        lblGiliranMain.setBackground(new Color(237, 233, 254));
+        lblGiliranMain.setForeground(new Color(91, 33, 182));
+        lblGiliranMain.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblGiliranMain.setBorder(new EmptyBorder(8, 10, 8, 10));
+        lblGiliranMain.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        lblGiliranMain.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Daftar Antrean
+        JLabel lblJudulList = new JLabel("Antrean Menunggu Giliran (FIFO):");
+        lblJudulList.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblJudulList.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        areaAntrean = new JTextArea(8, 30);
+        areaAntrean.setEditable(false);
+        areaAntrean.setFont(new Font("Consolas", Font.PLAIN, 12));
+        areaAntrean.setBorder(new EmptyBorder(6, 8, 6, 8));
+
+        JScrollPane scrollPane = new JScrollPane(areaAntrean);
+        scrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        lblInfoTotal = new JLabel("Menunggu: 0 pemain | Total Kesempatan Capit: 0x");
+        lblInfoTotal.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblInfoTotal.setForeground(new Color(88, 28, 135));
+        lblInfoTotal.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tengah.add(cardForm);
+        tengah.add(Box.createVerticalStrut(10));
+        tengah.add(lblGiliranMain);
+        tengah.add(Box.createVerticalStrut(10));
+        tengah.add(lblJudulList);
+        tengah.add(Box.createVerticalStrut(4));
+        tengah.add(scrollPane);
+        tengah.add(Box.createVerticalStrut(6));
+        tengah.add(lblInfoTotal);
+
+        panelUtama.add(tengah, BorderLayout.CENTER);
+
+        // 3. Footer Watermark Permanen
+        JLabel lblFooter = new JLabel("Tugas Praktikum Progdas Modul 8 · Kelompok1 Shift1", SwingConstants.CENTER);
+        lblFooter.setOpaque(true);
+        lblFooter.setBackground(new Color(252, 231, 243));
+        lblFooter.setForeground(new Color(131, 24, 67));
+        lblFooter.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lblFooter.setBorder(new EmptyBorder(6, 0, 6, 0));
+        panelUtama.add(lblFooter, BorderLayout.SOUTH);
+
+        add(panelUtama);
+    }
+
+    // Method Enqueue (Tambah pemain ke antrean belakang)
+    private void masukAntrean() {
+        String nama = txtNamaPemain.getText().trim();
+        int indeks = cmbPaket.getSelectedIndex();
+
+        // Materi 2: Pengkondisian
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Isi nama pemain dulu ya!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        } else if (antreanMesin.size() >= maksAntrean) {
+            JOptionPane.showMessageDialog(this, "Antrean di depan mesin sudah penuh (maksimal 8 orang)!", "Antrean Penuh", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Pemain pemainBaru = new Pemain(counterNomor, nama, daftarPaket[indeks], kesempatanCapit[indeks]);
+        antreanMesin.offer(pemainBaru); // Masuk ke antrean paling belakang
+        counterNomor++;
+
+        txtNamaPemain.setText("");
+        updateLayar();
+    }
+
+    // Method Dequeue (Panggil pemain paling depan untuk main)
+    private void mainSekarang() {
+        if (antreanMesin.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Belum ada pemain yang mengantre.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        Pemain giliran = antreanMesin.poll(); // Keluar dari antrean depan (FIFO)
+        lblGiliranMain.setText(String.format("Sedang Main: #%02d %s (%dx capit)",
+                giliran.getNomorUrut(), giliran.getNama(), giliran.getJumlahCapit()));
+
+        updateLayar();
+    }
+
+    // Materi 3: Perulangan untuk update daftar antrean & total kesempatan capit
+    private void updateLayar() {
+        StringBuilder teks = new StringBuilder();
+        int totalCapit = 0;
+
+        for (Pemain p : antreanMesin) {
+            teks.append(p.infoPemain()).append("\n");
+            totalCapit += p.getJumlahCapit();
+        }
+
+        areaAntrean.setText(teks.toString());
+        lblInfoTotal.setText("Menunggu: " + antreanMesin.size() + " pemain | Total Kesempatan Capit: " + totalCapit + "x");
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new Main().setVisible(true);
+        });
+    }
+}
